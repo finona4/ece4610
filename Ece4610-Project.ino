@@ -1,10 +1,11 @@
 int motorPin = 9;
 int pushBtnPin = 2;
 int ledPin = 13;
-int btnState = 0; //off
-int counter = 0;
-bool flexDetected = false;
-int flexCounter = 0;
+float a, b;
+int btnState = 0; // off
+int counter = 0; // 3 second timer
+bool flexDetected = false; // if the threshold for flex detection was reached
+int flexCounter = 0; // num of peaks at or above threshold
 void setup() {
   // put your setup code here, to run once:
   Serial.begin(115200);
@@ -12,7 +13,7 @@ void setup() {
   pinMode(pushBtnPin, INPUT);
   pinMode(ledPin, OUTPUT);
 }
-float a, b;
+
 void loop() {
   // put your main code here, to run repeatedly:
   // buttonMotor();
@@ -53,14 +54,9 @@ void signalMotor()
     }
     else if (a > 2.15 && a < 2.2)
     {
-    //   if (counter > 0)
-    //   {
-    //     counter--;
-    //   }
     }
     if (counter >= 3000)
     {
-      // Serial.println(counter);
       if (flexDetected && flexCounter >= 20)
       {
         motorOn();
@@ -68,23 +64,24 @@ void signalMotor()
       flexDetected = false;
       flexCounter = 0;
       counter = 0;
-      // if (counter >= 1500)
-      // {
-      //   counter = 1500;
-      // }
     }
     else
     {
-      // Serial.println(counter);
       motorOff();
     }
   }
   else
   {
+    // reset
     flexCounter = 0;
     flexDetected = false;
     counter = 0;
     motorOff();
+    // blink the LED
+    digitalWrite(ledPin, HIGH);
+    delay(500);
+    digitalWrite(ledPin, LOW);
+    delay(500);
   }
 }
 
